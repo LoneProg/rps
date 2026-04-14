@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+
+<!-- ── Add Student Form ─────────────────────────────────────────── -->
+<div class="card">
+  <h2>Add New Student</h2>
+
+  <form method="POST" action="{{ url_for('students.index') }}" novalidate>
+
+    <div class="form-grid">
+
+      <!-- Full Name -->
+      <div class="field">
+        <label for="full_name">Full Name</label>
+        <input
+          type="text" id="full_name" name="full_name"
+          value="{{ form.get('full_name', '') }}"
+          placeholder="e.g. Amaka Okonkwo"
+          class="{{ 'invalid' if errors.get('full_name') }}"
+        />
+        {% if errors.get('full_name') %}
+          <span class="err">{{ errors.full_name }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Matric Number -->
+      <div class="field">
+        <label for="matric_number">Matric Number</label>
+        <input
+          type="text" id="matric_number" name="matric_number"
+          value="{{ form.get('matric_number', '') }}"
+          placeholder="e.g. CSC/2021/001"
+          class="{{ 'invalid' if errors.get('matric_number') }}"
+        />
+        {% if errors.get('matric_number') %}
+          <span class="err">{{ errors.matric_number }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Department -->
+      <div class="field">
+        <label for="department">Department</label>
+        <input
+          type="text" id="department" name="department"
+          value="{{ form.get('department', '') }}"
+          placeholder="e.g. Computer Science"
+          class="{{ 'invalid' if errors.get('department') }}"
+        />
+        {% if errors.get('department') %}
+          <span class="err">{{ errors.department }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Level -->
+      <div class="field">
+        <label for="level">Level</label>
+        <select id="level" name="level" class="{{ 'invalid' if errors.get('level') }}">
+          <option value="">— Select Level —</option>
+          {% for lvl in levels %}
+            <option value="{{ lvl }}"
+              {{ 'selected' if form.get('level') == lvl }}>
+              {{ lvl }} Level
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('level') %}
+          <span class="err">{{ errors.level }}</span>
+        {% endif %}
+      </div>
+
+    </div>{# /form-grid #}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Student</button>
+    </div>
+
+  </form>
+</div>
+
+<!-- ── Student List ──────────────────────────────────────────────── -->
+<div class="card">
+  <h2>All Students
+    {% if students %}
+      <span class="badge" style="margin-left:.5rem;">{{ students|length }}</span>
+    {% endif %}
+  </h2>
+
+  {% if students %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Full Name</th>
+        <th>Matric Number</th>
+        <th>Department</th>
+        <th>Level</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ s.full_name }}</td>
+        <td><code>{{ s.matric_number }}</code></td>
+        <td>{{ s.department }}</td>
+        <td><span class="badge">{{ s.level }}L</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No students yet — use the form above to add one.</p>
+  {% endif %}
+
+</div>
+
+{% endblock %}

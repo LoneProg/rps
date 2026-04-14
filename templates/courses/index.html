@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+
+<!-- ── Add Course Form ──────────────────────────────────────────── -->
+<div class="card">
+  <h2>Add New Course</h2>
+
+  <form method="POST" action="{{ url_for('courses.index') }}" novalidate>
+
+    <div class="form-grid">
+
+      <!-- Course Code -->
+      <div class="field">
+        <label for="course_code">Course Code</label>
+        <input
+          type="text" id="course_code" name="course_code"
+          value="{{ form.get('course_code', '') }}"
+          placeholder="e.g. CSC301"
+          class="{{ 'invalid' if errors.get('course_code') }}"
+        />
+        {% if errors.get('course_code') %}
+          <span class="err">{{ errors.course_code }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Course Title -->
+      <div class="field" style="grid-column: span 2;">
+        <label for="course_title">Course Title</label>
+        <input
+          type="text" id="course_title" name="course_title"
+          value="{{ form.get('course_title', '') }}"
+          placeholder="e.g. Data Structures and Algorithms"
+          class="{{ 'invalid' if errors.get('course_title') }}"
+        />
+        {% if errors.get('course_title') %}
+          <span class="err">{{ errors.course_title }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Credit Unit -->
+      <div class="field">
+        <label for="credit_unit">Credit Unit</label>
+        <select id="credit_unit" name="credit_unit"
+                class="{{ 'invalid' if errors.get('credit_unit') }}">
+          <option value="">— Select —</option>
+          {% for cu in credit_units %}
+            <option value="{{ cu }}"
+              {{ 'selected' if form.get('credit_unit')|string == cu|string }}>
+              {{ cu }} Unit{{ 's' if cu > 1 }}
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('credit_unit') %}
+          <span class="err">{{ errors.credit_unit }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Semester -->
+      <div class="field">
+        <label for="semester">Semester</label>
+        <select id="semester" name="semester"
+                class="{{ 'invalid' if errors.get('semester') }}">
+          <option value="">— Select —</option>
+          {% for s in semesters %}
+            <option value="{{ s }}"
+              {{ 'selected' if form.get('semester') == s }}>
+              {{ s }} Semester
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('semester') %}
+          <span class="err">{{ errors.semester }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Level -->
+      <div class="field">
+        <label for="level">Level</label>
+        <select id="level" name="level"
+                class="{{ 'invalid' if errors.get('level') }}">
+          <option value="">— Select —</option>
+          {% for lvl in levels %}
+            <option value="{{ lvl }}"
+              {{ 'selected' if form.get('level') == lvl }}>
+              {{ lvl }} Level
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('level') %}
+          <span class="err">{{ errors.level }}</span>
+        {% endif %}
+      </div>
+
+    </div>{# /form-grid #}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Course</button>
+    </div>
+
+  </form>
+</div>
+
+<!-- ── Course List ───────────────────────────────────────────────── -->
+<div class="card">
+  <h2>All Courses
+    {% if courses %}
+      <span class="badge" style="margin-left:.5rem;">{{ courses|length }}</span>
+    {% endif %}
+  </h2>
+
+  {% if courses %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Code</th>
+        <th>Title</th>
+        <th>Credit Units</th>
+        <th>Semester</th>
+        <th>Level</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><code>{{ c.course_code }}</code></td>
+        <td>{{ c.course_title }}</td>
+        <td style="text-align:center;">{{ c.credit_unit }}</td>
+        <td>
+          <span class="badge" style="
+            background: {{ '#fef9c3' if c.semester == 'First' else '#f0fdf4' }};
+            color:      {{ '#854d0e' if c.semester == 'First' else '#166534' }};">
+            {{ c.semester }}
+          </span>
+        </td>
+        <td><span class="badge">{{ c.level }}L</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No courses yet — use the form above to add one.</p>
+  {% endif %}
+
+</div>
+
+{% endblock %}
