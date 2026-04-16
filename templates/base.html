@@ -189,12 +189,38 @@
         padding: 2rem 0;
         font-size: 0.9rem;
       }
-      @media (max-width: 425px) {
-        .field {
-          display: flex;
-          gap: 0.3rem;
-        }
-        
+
+      /* ── row action buttons ── */
+      .row-actions {
+        white-space: nowrap;
+      }
+      .btn-action {
+        display: inline-block;
+        padding: 0.25rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        line-height: 1.4;
+      }
+      .btn-edit {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+      .btn-edit:hover {
+        background: #dbeafe;
+      }
+      .btn-delete {
+        background: #fff1f2;
+        color: #be123c;
+        border-color: #fecdd3;
+      }
+      .btn-delete:hover {
+        background: #ffe4e6;
+      }
     </style>
   </head>
   <body>

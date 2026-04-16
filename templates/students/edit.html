@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Edit Student{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+  <!-- ── breadcrumb ── -->
+  <p style="font-size:.82rem; color:#64748b; margin-bottom:1rem;">
+    <a href="{{ url_for('students.index') }}" style="color:#6366f1; text-decoration:none;">← Back to Students</a>
+  </p>
+
+  <h2>Edit Student — <span style="color:#6366f1;">{{ student.full_name }}</span></h2>
+  <p style="font-size:.82rem; color:#94a3b8; margin-bottom:1.25rem;">
+    ID: {{ student.id }} &nbsp;|&nbsp; Matric: {{ student.matric_number }}
+  </p>
+
+  <form method="POST" action="{{ url_for('students.edit', student_id=student.id) }}" novalidate>
+
+    <div class="form-grid">
+
+      <!-- Full Name -->
+      <div class="field">
+        <label for="full_name">Full Name</label>
+        <input
+          type="text" id="full_name" name="full_name"
+          value="{{ form.get('full_name', '') }}"
+          placeholder="e.g. Amaka Okonkwo"
+          class="{{ 'invalid' if errors.get('full_name') }}"
+        />
+        {% if errors.get('full_name') %}
+          <span class="err">{{ errors.full_name }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Matric Number -->
+      <div class="field">
+        <label for="matric_number">Matric Number</label>
+        <input
+          type="text" id="matric_number" name="matric_number"
+          value="{{ form.get('matric_number', '') }}"
+          placeholder="e.g. CSC/2021/001"
+          class="{{ 'invalid' if errors.get('matric_number') }}"
+        />
+        {% if errors.get('matric_number') %}
+          <span class="err">{{ errors.matric_number }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Department -->
+      <div class="field">
+        <label for="department">Department</label>
+        <input
+          type="text" id="department" name="department"
+          value="{{ form.get('department', '') }}"
+          placeholder="e.g. Computer Science"
+          class="{{ 'invalid' if errors.get('department') }}"
+        />
+        {% if errors.get('department') %}
+          <span class="err">{{ errors.department }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Level -->
+      <div class="field">
+        <label for="level">Level</label>
+        <select id="level" name="level" class="{{ 'invalid' if errors.get('level') }}">
+          <option value="">— Select Level —</option>
+          {% for lvl in levels %}
+            <option value="{{ lvl }}" {{ 'selected' if form.get('level') == lvl }}>
+              {{ lvl }} Level
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('level') %}
+          <span class="err">{{ errors.level }}</span>
+        {% endif %}
+      </div>
+
+    </div>{# /form-grid #}
+
+    <div class="form-actions" style="display:flex; gap:.75rem; align-items:center;">
+      <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+      <a href="{{ url_for('students.index') }}" class="btn"
+         style="background:#f1f5f9; color:#475569;">Cancel</a>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

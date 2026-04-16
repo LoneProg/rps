@@ -96,6 +96,7 @@
         <th>Matric Number</th>
         <th>Department</th>
         <th>Level</th>
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -106,6 +107,15 @@
         <td><code>{{ s.matric_number }}</code></td>
         <td>{{ s.department }}</td>
         <td><span class="badge">{{ s.level }}L</span></td>
+        <td class="row-actions">
+          <a href="{{ url_for('students.edit', student_id=s.id) }}" class="btn-action btn-edit">✏️ Edit</a>
+          <form action="{{ url_for('students.delete', student_id=s.id) }}" method="POST" style="display:inline;">
+            <button type="submit" class="btn-action btn-delete"
+                    onclick="return confirm('Delete {{ s.full_name }}? This cannot be undone.')">
+              🗑️ Delete
+            </button>
+          </form>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
