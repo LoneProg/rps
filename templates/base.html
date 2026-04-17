@@ -1,240 +1,354 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}RPS{% endblock %} — Result Processing System</title>
-    <link
-      rel="icon"
-      href="{{url_for('static', filename='favicon.ico')}}"
-      type="image/x-icon"
-    />
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RPS{% endblock %} — Result Processing System</title>
+  <link rel="icon" href="{{url_for('static', filename='favicon.ico')}}" type="image/x-icon">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-      body {
-        font-family: system-ui, sans-serif;
-        font-size: 0.95rem;
-        background: #f4f6f9;
-        color: #1a1a2e;
-      }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.95rem;
+      background: #f4f6f9;
+      color: #1a1a2e;
+      line-height: 1.5;
+    }
 
-      /* ── nav ── */
+    /* ── nav ── */
+    nav {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    nav .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: .5px; }
+    nav a { color: #cbd5e1; text-decoration: none; font-size: 0.9rem; }
+    nav a:hover { color: #fff; }
+
+    /* ── layout ── */
+    .container { 
+      max-width: 1000px; 
+      margin: 1.5rem auto; 
+      padding: 0 1rem; 
+    }
+
+    /* ── flash messages ── */
+    .flash { 
+      padding: .65rem 1rem; 
+      border-radius: 4px; 
+      margin-bottom: 1rem; 
+      font-size: .9rem; 
+    }
+    .flash.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .flash.error   { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    /* ── cards ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .card h2 { 
+      font-size: 1rem; 
+      font-weight: 600; 
+      margin-bottom: 1rem; 
+      color: #334155; 
+    }
+
+    /* ── form ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: .3rem; }
+    .field label { 
+      font-size: .8rem; 
+      font-weight: 600; 
+      color: #475569; 
+      text-transform: uppercase; 
+      letter-spacing: .4px; 
+    }
+    .field input,
+    .field select {
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: .9rem;
+      background: #f8fafc;
+      transition: border-color .15s;
+    }
+    .field input:focus,
+    .field select:focus { 
+      outline: none; 
+      border-color: #6366f1; 
+      background: #fff; 
+    }
+    .field .err { 
+      color: #dc2626; 
+      font-size: .78rem; 
+    }
+    .field input.invalid,
+    .field select.invalid { 
+      border-color: #dc2626; 
+    }
+
+    .form-actions { margin-top: 1rem; display: flex; gap: .75rem; flex-wrap: wrap; }
+    .btn {
+      padding: .5rem 1.2rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: background .15s;
+    }
+    .btn-primary { background: #6366f1; color: #fff; }
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* ── table ── */
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      font-size: .88rem; 
+      min-width: 600px;
+    }
+    thead tr { background: #f1f5f9; }
+    th, td { 
+      padding: .6rem .8rem; 
+      text-align: left; 
+      border-bottom: 1px solid #e2e8f0; 
+    }
+    th { 
+      font-weight: 600; 
+      color: #475569; 
+      font-size: .78rem; 
+      text-transform: uppercase; 
+      letter-spacing: .4px; 
+    }
+    tbody tr:hover { background: #f8fafc; }
+    
+    .badge {
+      display: inline-block;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    
+    .empty { 
+      text-align: center; 
+      color: #94a3b8; 
+      padding: 2rem 0; 
+      font-size: .9rem; 
+    }
+
+    /* ── row action buttons ── */
+    .row-actions { 
+      white-space: nowrap; 
+      display: flex; 
+      gap: .3rem; 
+      flex-wrap: wrap;
+    }
+    .btn-action {
+      display: inline-block;
+      padding: .25rem .6rem;
+      border-radius: 4px;
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      line-height: 1.4;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-edit   { 
+      background: #eff6ff; 
+      color: #1d4ed8; 
+      border-color: #bfdbfe; 
+    }
+    .btn-edit:hover { background: #dbeafe; }
+    
+    .btn-delete { 
+      background: #fff1f2; 
+      color: #be123c; 
+      border-color: #fecdd3; 
+    }
+    .btn-delete:hover { background: #ffe4e6; }
+
+    /* ── print button ── */
+    .btn-print {
+      background: #e0e7ff;
+      color: #6366f1;
+      border: 1px solid #c7d2fe;
+    }
+    .btn-print:hover { background: #c7d2fe; }
+
+    /* ── breadcrumb ── */
+    .breadcrumb {
+      font-size: .82rem;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
+    .breadcrumb a {
+      color: #6366f1;
+      text-decoration: none;
+    }
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── info box ── */
+    .info-box {
+      background: #f0f4ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 4px;
+      padding: .75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: .9rem;
+      color: #334155;
+    }
+    .info-box .label {
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* ── stats ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: .8rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+      margin-bottom: .3rem;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #6366f1;
+    }
+
+    /* ── responsive ── */
+    @media (max-width: 640px) {
       nav {
-        background: #1a1a2e;
-        color: #fff;
-        padding: 0.75rem 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
+        padding: 0.5rem 1rem;
+        gap: 1rem;
       }
-      nav .brand {
-        font-weight: 700;
-        font-size: 1.05rem;
-        letter-spacing: 0.5px;
-      }
-      nav a {
-        color: #cbd5e1;
-        text-decoration: none;
-        font-size: 0.9rem;
-      }
-      nav a:hover {
-        color: #fff;
-      }
+      nav .brand { font-size: 0.95rem; }
+      nav a { font-size: 0.8rem; }
 
-      /* ── layout ── */
       .container {
-        max-width: 960px;
-        margin: 1.5rem auto;
-        padding: 0 1rem;
+        padding: 0 0.75rem;
+        margin: 1rem auto;
       }
 
-      /* ── flash messages ── */
-      .flash {
-        padding: 0.65rem 1rem;
-        border-radius: 4px;
-        margin-bottom: 1rem;
-        font-size: 0.9rem;
-      }
-      .flash.success {
-        background: #d1fae5;
-        color: #065f46;
-        border: 1px solid #6ee7b7;
-      }
-      .flash.error {
-        background: #fee2e2;
-        color: #7f1d1d;
-        border: 1px solid #fca5a5;
-      }
-
-      /* ── cards ── */
       .card {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 6px;
-        padding: 1.25rem 1.5rem;
-        margin-bottom: 1.5rem;
-      }
-      .card h2 {
-        font-size: 1rem;
-        font-weight: 600;
+        padding: 1rem;
         margin-bottom: 1rem;
-        color: #334155;
       }
 
-      /* ── form ── */
       .form-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 0.75rem 1rem;
+        grid-template-columns: 1fr;
+        gap: .5rem;
       }
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
+
+      .btn {
+        padding: .45rem 1rem;
+        font-size: .85rem;
       }
-      .field label {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #475569;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
+
+      .table-container {
+        font-size: .8rem;
       }
-      .field input,
-      .field select {
-        padding: 0.45rem 0.6rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 4px;
-        font-size: 0.9rem;
-        background: #f8fafc;
-        transition: border-color 0.15s;
+
+      th, td {
+        padding: .4rem .5rem;
       }
-      .field input:focus,
-      .field select:focus {
-        outline: none;
-        border-color: #6366f1;
+
+      .btn-action {
+        padding: .2rem .5rem;
+        font-size: .7rem;
+      }
+
+      .row-actions {
+        gap: .2rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: .75rem;
+      }
+
+      .stat-value {
+        font-size: 1.25rem;
+      }
+    }
+
+    /* ── print styles ── */
+    @media print {
+      nav, .form-actions, .btn-action, .btn, .btn-print {
+        display: none;
+      }
+      body {
         background: #fff;
       }
-      .field .err {
-        color: #dc2626;
-        font-size: 0.78rem;
+      .container {
+        max-width: 100%;
       }
-      .field input.invalid,
-      .field select.invalid {
-        border-color: #dc2626;
+      .card {
+        page-break-inside: avoid;
+        border: 1px solid #ccc;
       }
+    }
+  </style>
+</head>
+<body>
 
-      .form-actions {
-        margin-top: 1rem;
-      }
-      .btn {
-        padding: 0.5rem 1.2rem;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 0.9rem;
-        font-weight: 600;
-      }
-      .btn-primary {
-        background: #6366f1;
-        color: #fff;
-      }
-      .btn-primary:hover {
-        background: #4f46e5;
-      }
+<nav>
+  <span class="brand">🎓 RPS</span>
+  <a href="{{ url_for('students.index') }}">Students</a>
+  <a href="{{ url_for('courses.index') }}">Courses</a>
+  <a href="{{ url_for('scores.index') }}">Scores</a>
+</nav>
 
-      /* ── table ── */
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.88rem;
-      }
-      thead tr {
-        background: #f1f5f9;
-      }
-      th,
-      td {
-        padding: 0.6rem 0.8rem;
-        text-align: left;
-        border-bottom: 1px solid #e2e8f0;
-      }
-      th {
-        font-weight: 600;
-        color: #475569;
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-      }
-      tbody tr:hover {
-        background: #f8fafc;
-      }
-      .badge {
-        display: inline-block;
-        padding: 0.2rem 0.55rem;
-        border-radius: 999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        background: #e0e7ff;
-        color: #3730a3;
-      }
-      .empty {
-        text-align: center;
-        color: #94a3b8;
-        padding: 2rem 0;
-        font-size: 0.9rem;
-      }
-
-      /* ── row action buttons ── */
-      .row-actions {
-        white-space: nowrap;
-      }
-      .btn-action {
-        display: inline-block;
-        padding: 0.25rem 0.6rem;
-        border-radius: 4px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid transparent;
-        text-decoration: none;
-        line-height: 1.4;
-      }
-      .btn-edit {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #bfdbfe;
-      }
-      .btn-edit:hover {
-        background: #dbeafe;
-      }
-      .btn-delete {
-        background: #fff1f2;
-        color: #be123c;
-        border-color: #fecdd3;
-      }
-      .btn-delete:hover {
-        background: #ffe4e6;
-      }
-    </style>
-  </head>
-  <body>
-    <nav>
-      <span class="brand">🎓 RPS</span>
-      <a href="{{ url_for('students.index') }}">Students</a>
-      <a href="{{ url_for('courses.index') }}">Courses</a>
-    </nav>
-
-    <div class="container">
-      {% with messages = get_flashed_messages(with_categories=true) %} {% for
-      category, message in messages %}
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
       <div class="flash {{ category }}">{{ message }}</div>
-      {% endfor %} {% endwith %} {% block content %}{% endblock %}
-    </div>
-  </body>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+</body>
 </html>

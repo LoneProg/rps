@@ -24,7 +24,7 @@ def _insert_student(full_name: str, matric_number: str,
                VALUES (?, ?, ?, ?)""",
             (full_name.strip(), matric_number.strip(),
              department.strip(), level.strip()),
-        )
+        ) 
 
 
 def _get_student_by_id(student_id: int):
@@ -63,7 +63,6 @@ def index():
         department    = request.form.get("department", "").strip()
         level         = request.form.get("level", "").strip()
 
-        # simple server-side validation
         if not full_name:
             errors["full_name"] = "Full name is required."
         if not matric_number:
@@ -81,7 +80,6 @@ def index():
             except sqlite3.IntegrityError:
                 errors["matric_number"] = "Matric number already exists."
 
-        # re-render form with errors + previously typed values
         return render_template(
             "students/index.html",
             students=_get_all_students(),
@@ -98,8 +96,6 @@ def index():
         errors={},
     )
 
-
-# ── edit ─────────────────────────────────────────────────────────────────────
 
 @students_bp.route("/edit/<int:student_id>", methods=["GET", "POST"])
 def edit(student_id):
@@ -141,17 +137,14 @@ def edit(student_id):
             errors=errors,
         )
 
-    # GET — pre-fill form from DB row
     return render_template(
         "students/edit.html",
         student=student,
         levels=LEVELS,
-        form=dict(student),    # dict so Jinja2 .get() works correctly
+        form=dict(student),
         errors={},
     )
 
-
-# ── delete ────────────────────────────────────────────────────────────────────
 
 @students_bp.route("/delete/<int:student_id>", methods=["POST"])
 def delete(student_id):

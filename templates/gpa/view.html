@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}GPA — {{ student.full_name }}{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <p class="breadcrumb">
+    <a href="{{ url_for('students.index') }}">← Back to Students</a>
+  </p>
+
+  <h2>GPA Report — {{ student.full_name }}</h2>
+  <div class="info-box">
+    <span class="label">Matric Number:</span> {{ student.matric_number }} &nbsp;|&nbsp;
+    <span class="label">Department:</span> {{ student.department }} &nbsp;|&nbsp;
+    <span class="label">Level:</span> {{ student.level }}
+  </div>
+</div>
+
+<div class="card">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">GPA</div>
+      <div class="stat-value">{{ "%.2f"|format(gpa) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CGPA</div>
+      <div class="stat-value">{{ "%.2f"|format(cgpa) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Courses</div>
+      <div class="stat-value">{{ scores|length }}</div>
+    </div>
+  </div>
+</div>
+
+{% if scores %}
+<div class="card">
+  <h2>Course Breakdown</h2>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Course Code</th>
+          <th>Total Score</th>
+          <th>Grade</th>
+          <th>Grade Point</th>
+          <th>Credit Unit</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scores %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><code>{{ s.course_code }}</code></td>
+          <td style="text-align:center; font-weight:600;">{{ s.total_score }}</td>
+          <td style="text-align:center;"><span class="badge">{{ s.grade }}</span></td>
+          <td style="text-align:center;">{{ s.grade_point }}</td>
+          <td style="text-align:center;">{{ s.credit_unit }}</td>
+          <td style="text-align:center; font-weight:600;">{{ s.grade_point * s.credit_unit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <p class="empty">No scores recorded yet for this student.</p>
+</div>
+{% endif %}
+
+<div class="form-actions">
+  <button class="btn btn-print" onclick="window.print()">🖨️ Print GPA Report</button>
+  <a href="{{ url_for('results.view_result', student_id=student.id) }}" class="btn btn-primary">📋 View Full Results</a>
+</div>
+
+{% endblock %}

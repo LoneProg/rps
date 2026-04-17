@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Scores{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <h2>Add Score</h2>
+
+  <form method="POST" action="{{ url_for('scores.index') }}" novalidate>
+    <div class="form-grid">
+      <div class="field">
+        <label for="student_id">Student</label>
+        <select id="student_id" name="student_id" 
+                class="{{ 'invalid' if errors.get('student_id') }}">
+          <option value="">— Select Student —</option>
+          {% for st in students %}
+            <option value="{{ st.id }}"
+              {{ 'selected' if form.get('student_id') == st.id|string }}>
+              {{ st.full_name }} ({{ st.matric_number }})
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('student_id') %}
+          <span class="err">{{ errors.student_id }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="course_id">Course</label>
+        <select id="course_id" name="course_id"
+                class="{{ 'invalid' if errors.get('course_id') }}">
+          <option value="">— Select Course —</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}"
+              {{ 'selected' if form.get('course_id') == c.id|string }}>
+              {{ c.course_code }} — {{ c.course_title }}
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('course_id') %}
+          <span class="err">{{ errors.course_id }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="ca_score">CA Score (0–30)</label>
+        <input type="number" id="ca_score" name="ca_score" min="0" max="30"
+          value="{{ form.get('ca_score', '') }}"
+          placeholder="e.g. 25"
+          class="{{ 'invalid' if errors.get('ca_score') }}" />
+        {% if errors.get('ca_score') %}
+          <span class="err">{{ errors.ca_score }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="exam_score">Exam Score (0–70)</label>
+        <input type="number" id="exam_score" name="exam_score" min="0" max="70"
+          value="{{ form.get('exam_score', '') }}"
+          placeholder="e.g. 60"
+          class="{{ 'invalid' if errors.get('exam_score') }}" />
+        {% if errors.get('exam_score') %}
+          <span class="err">{{ errors.exam_score }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if errors.get('duplicate') %}
+      <div style="background:#fee2e2; color:#7f1d1d; border: 1px solid #fca5a5; padding:.65rem 1rem; border-radius:4px; margin-bottom:1rem; font-size:.9rem;">
+        {{ errors.duplicate }}
+      </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Score</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Score Records
+    {% if scores %}
+      <span class="badge" style="margin-left:.5rem;">{{ scores|length }}</span>
+    {% endif %}
+  </h2>
+
+  {% if scores %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Matric</th>
+          <th>Course</th>
+          <th>CA</th>
+          <th>Exam</th>
+          <th>Total</th>
+          <th>Grade</th>
+          <th>GP</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scores %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.full_name }}</td>
+          <td><code>{{ s.matric_number }}</code></td>
+          <td><code>{{ s.course_code }}</code></td>
+          <td style="text-align:center;">{{ s.ca_score }}</td>
+          <td style="text-align:center;">{{ s.exam_score }}</td>
+          <td style="text-align:center; font-weight:600;">{{ s.total_score }}</td>
+          <td style="text-align:center;"><span class="badge">{{ s.grade }}</span></td>
+          <td style="text-align:center;">{{ s.grade_point }}</td>
+          <td class="row-actions">
+            <a href="{{ url_for('scores.edit', score_id=s.id) }}" class="btn-action btn-edit">✏️</a>
+            <form action="{{ url_for('scores.delete', score_id=s.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn-action btn-delete"
+                      onclick="return confirm('Delete this score?')">
+                🗑️
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No scores yet — use the form above to add one.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

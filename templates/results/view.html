@@ -1,0 +1,144 @@
+    {% extends "base.html" %}
+{% block title %}Student Results{% endblock %}
+
+{% block content %}
+
+<!-- ── Official Result Sheet Header ────────────────────────────── -->
+<div class="card">
+  <div style="text-align: center; margin-bottom: 1.5rem; border-bottom: 2px solid #334155; padding-bottom: 1rem;">
+    <h1 style="font-size: 1.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: 0.25rem;">OFFICIAL RESULT SHEET</h1>
+    <p style="font-size: 0.9rem; color: #64748b;">Result Processing System (RPS)</p>
+  </div>
+
+  <p class="breadcrumb" style="margin-bottom: 1rem; font-size: 0.85rem; color: #64748b;">
+    <a href="{{ url_for('students.index') }}" style="color: #6366f1; text-decoration: none;">← Back to Students</a>
+    &nbsp;|&nbsp;
+    <a href="{{ url_for('gpa.view_gpa', student_id=student.id) }}" style="color: #6366f1; text-decoration: none;">📊 View GPA</a>
+  </p>
+
+  <!-- ── Student Information ── -->
+  <div class="info-box">
+    <h3>Student Information</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+      <div>
+        <p><strong>Name:</strong> {{ student.full_name }}</p>
+        <p><strong>Matric Number:</strong> <code>{{ student.matric_number }}</code></p>
+      </div>
+      <div>
+        <p><strong>Department:</strong> {{ student.department }}</p>
+        <p><strong>Level:</strong> {{ student.level }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GPA Summary Stats ────────────────────────────────────────── -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+  <div class="stat-card">
+    <div class="stat-label">GPA</div>
+    <div class="stat-value">{{ "%.2f"|format(gpa) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">CGPA</div>
+    <div class="stat-value">{{ "%.2f"|format(cgpa) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Credits</div>
+    <div class="stat-value">{{ total_credits }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Cumulative GP</div>
+    <div class="stat-value">{{ "%.2f"|format(cumulative_gp) }}</div>
+  </div>
+</div>
+
+<!-- ── Results Table ────────────────────────────────────────────– -->
+<div class="card">
+  <h2>Academic Results</h2>
+
+  {% if results %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th>CA</th>
+          <th>Exam</th>
+          <th>Total</th>
+          <th>Grade</th>
+          <th>Grade Point</th>
+          <th>Credit Units</th>
+          <th>Credit Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><code>{{ result.course_code }}</code></td>
+          <td>{{ result.course_title }}</td>
+          <td style="text-align:center;">{{ result.ca_score }}</td>
+          <td style="text-align:center;">{{ result.exam_score }}</td>
+          <td style="text-align:center; font-weight:600;">{{ result.total_score }}</td>
+          <td style="text-align:center;">
+            <span class="badge"
+              style="background: 
+                {% if result.grade == 'A' %}#dcfce7{% elif result.grade == 'B' %}#d1fae5{% elif result.grade == 'C' %}#fef3c7{% elif result.grade == 'D' %}#fed7aa{% else %}#fee2e2{% endif %};
+              color:
+                {% if result.grade == 'A' %}#166534{% elif result.grade == 'B' %}#065f46{% elif result.grade == 'C' %}#92400e{% elif result.grade == 'D' %}#92400e{% else %}#991b1b{% endif %};">
+              {{ result.grade }}
+            </span>
+          </td>
+          <td style="text-align:center;">{{ result.grade_point }}</td>
+          <td style="text-align:center;">{{ result.credit_unit }}</td>
+          <td style="text-align:center; font-weight:600;">{{ result.grade_point * result.credit_unit }}</td>
+        </tr>
+        {% endfor %}
+        <!-- Summary Row -->
+        <tr style="background: #f1f5f9; font-weight: 600;">
+          <td colspan="8" style="text-align: right; padding-right: 0.8rem;">TOTALS:</td>
+          <td style="text-align:center; border-top: 2px solid #334155;">{{ total_credits }}</td>
+          <td style="text-align:center; border-top: 2px solid #334155;">{{ "%.2f"|format(cumulative_gp) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No results available for this student.</p>
+  {% endif %}
+
+</div>
+
+<!-- ── Grading Scale Reference ────────────────────────────────── -->
+<div class="card">
+  <h3 style="font-size: 0.95rem; margin-bottom: 1rem;">Grading Scale</h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+    <div style="padding: 0.75rem; background: #dcfce7; border-radius: 4px; border-left: 4px solid #16a34a;">
+      <p><strong>A:</strong> 70–100 (5.0)</p>
+    </div>
+    <div style="padding: 0.75rem; background: #d1fae5; border-radius: 4px; border-left: 4px solid #0891b2;">
+      <p><strong>B:</strong> 60–69 (4.0)</p>
+    </div>
+    <div style="padding: 0.75rem; background: #fef3c7; border-radius: 4px; border-left: 4px solid #d97706;">
+      <p><strong>C:</strong> 50–59 (3.0)</p>
+    </div>
+    <div style="padding: 0.75rem; background: #fed7aa; border-radius: 4px; border-left: 4px solid #d97706;">
+      <p><strong>D:</strong> 45–49 (2.0)</p>
+    </div>
+    <div style="padding: 0.75rem; background: #fee2e2; border-radius: 4px; border-left: 4px solid #dc2626;">
+      <p><strong>E:</strong> 40–44 (1.0)</p>
+    </div>
+    <div style="padding: 0.75rem; background: #fee2e2; border-radius: 4px; border-left: 4px solid #7f1d1d;">
+      <p><strong>F:</strong> &lt;40 (0.0)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Print Button ────────────────────────────────────────────– -->
+<div class="card" style="text-align: center;">
+  <button onclick="window.print()" class="btn btn-print">🖨️ Print Official Result Sheet</button>
+</div>
+
+{% endblock %}

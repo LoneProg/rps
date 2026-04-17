@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Edit Course{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <p class="breadcrumb">
+    <a href="{{ url_for('courses.index') }}">← Back to Courses</a>
+  </p>
+
+  <h2>Edit Course — <span style="color:#6366f1;">{{ course.course_code }}</span></h2>
+  <p style="font-size:.82rem; color:#94a3b8; margin-bottom:1.25rem;">
+    ID: {{ course.id }} &nbsp;|&nbsp; Title: {{ course.course_title }}
+  </p>
+
+  <form method="POST" action="{{ url_for('courses.edit', course_id=course.id) }}" novalidate>
+    <div class="form-grid">
+      <div class="field">
+        <label for="course_code">Course Code</label>
+        <input type="text" id="course_code" name="course_code"
+          value="{{ form.get('course_code', '') }}"
+          placeholder="e.g. CSC301"
+          class="{{ 'invalid' if errors.get('course_code') }}" />
+        {% if errors.get('course_code') %}
+          <span class="err">{{ errors.course_code }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field" style="grid-column: span 2;">
+        <label for="course_title">Course Title</label>
+        <input type="text" id="course_title" name="course_title"
+          value="{{ form.get('course_title', '') }}"
+          placeholder="e.g. Data Structures and Algorithms"
+          class="{{ 'invalid' if errors.get('course_title') }}" />
+        {% if errors.get('course_title') %}
+          <span class="err">{{ errors.course_title }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="credit_unit">Credit Unit</label>
+        <select id="credit_unit" name="credit_unit"
+                class="{{ 'invalid' if errors.get('credit_unit') }}">
+          <option value="">— Select —</option>
+          {% for cu in credit_units %}
+            <option value="{{ cu }}"
+              {{ 'selected' if form.get('credit_unit')|string == cu|string }}>
+              {{ cu }} Unit{{ 's' if cu > 1 }}
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('credit_unit') %}
+          <span class="err">{{ errors.credit_unit }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="semester">Semester</label>
+        <select id="semester" name="semester"
+                class="{{ 'invalid' if errors.get('semester') }}">
+          <option value="">— Select —</option>
+          {% for s in semesters %}
+            <option value="{{ s }}"
+              {{ 'selected' if form.get('semester') == s }}>
+              {{ s }} Semester
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('semester') %}
+          <span class="err">{{ errors.semester }}</span>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="level">Level</label>
+        <select id="level" name="level"
+                class="{{ 'invalid' if errors.get('level') }}">
+          <option value="">— Select —</option>
+          {% for lvl in levels %}
+            <option value="{{ lvl }}"
+              {{ 'selected' if form.get('level') == lvl }}>
+              {{ lvl }} Level
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get('level') %}
+          <span class="err">{{ errors.level }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+      <a href="{{ url_for('courses.index') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
