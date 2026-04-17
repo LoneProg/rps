@@ -407,7 +407,169 @@ The app will create a new empty database on startup.
 
 ---
 
-## 🔒 Security Notes
+## � Deploying to Render
+
+Render is a simple hosting platform. Follow these steps to deploy your RPS app:
+
+### Step 1: Prepare Your Repository
+
+Push your code to GitHub:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/rps.git
+git push -u origin main
+```
+
+### Step 2: Create a `Procfile`
+
+Create a file named `Procfile` (no extension) in the project root:
+
+```
+web: gunicorn app:app
+```
+
+This tells Render how to start your app using Gunicorn.
+
+### Step 3: Update `requirements.txt`
+
+Make sure your `requirements.txt` includes:
+
+```
+flask
+gunicorn
+```
+
+Run this to generate the file:
+
+```bash
+~/venv/bin/pip freeze > requirements.txt
+```
+
+### Step 4: Create `render.yaml` (Optional but Recommended)
+
+Create `render.yaml` in the project root for automatic deployment config:
+
+```yaml
+services:
+  - type: web
+    name: rps
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11
+```
+
+### Step 5: Deploy on Render
+
+1. Go to **https://render.com**
+2. Sign up or log in with GitHub
+3. Click **"New +"** → **"Web Service"**
+4. Select your GitHub repository
+5. Fill in:
+   - **Name**: `rps` (or any name)
+   - **Environment**: Python
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `gunicorn app:app`
+6. Leave other settings as default
+7. Click **Deploy**
+
+### Step 6: Wait for Deployment
+
+Render will:
+1. Pull your code from GitHub
+2. Install dependencies
+3. Start the app with Gunicorn
+4. Give you a live URL (e.g., `https://rps.render.com`)
+
+### Step 7: Test Your App
+
+Visit your Render URL and test all features.
+
+---
+
+## 🔧 Fixing Common Deployment Issues
+
+### Issue: "ModuleNotFoundError: No module named 'flask'"
+
+**Solution**: Make sure `requirements.txt` has Flask and Gunicorn:
+
+```
+flask
+gunicorn
+```
+
+Then rebuild on Render (Settings → Trigger Deploy).
+
+### Issue: "Address already in use"
+
+**Solution**: Render automatically handles ports. Don't hardcode port `5000`. Change your `app.py`:
+
+**Before:**
+```python
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
+```
+
+**After:**
+```python
+if __name__ == "__main__":
+    app.run()  # Use default or PORT env variable
+```
+
+### Issue: "Database is locked" or "permission denied"
+
+**Solution**: SQLite works locally but can cause issues on shared hosting. For production, consider:
+
+1. **Quick fix**: Use Render's disk persistence (keep SQLite)
+2. **Better**: Migrate to PostgreSQL (paid tier)
+
+For now, SQLite should work fine on the free tier.
+
+### Issue: "Static files not loading" (CSS not showing)
+
+**Solution**: Make sure your `static/` folder exists and Flask serves it. In `app.py`:
+
+```python
+app = Flask(__name__, static_folder='static', static_url_path='/static')
+```
+
+### Issue: "Post-deploy failed"
+
+**Solution**: Check the deployment logs on Render:
+1. Go to your service
+2. Click **Logs** tab
+3. Read the error message
+4. Fix the issue in your code
+5. Push to GitHub
+6. Render auto-redeploys
+
+---
+
+## Why Gunicorn?
+
+- **Production-ready**: Flask's built-in server is only for development
+- **Multi-worker**: Can handle multiple requests at once
+- **Lean**: Lightweight and reliable
+- **Render-compatible**: Works perfectly with Render's infrastructure
+- **Free**: Open source
+
+**Gunicorn command breakdown:**
+```
+gunicorn app:app
+         ↑   ↑
+      module app name (Flask instance in app.py)
+```
+
+---
+
+## �🔒 Security Notes
 
 This app is **educational only**, not production-ready. Before deploying:
 
