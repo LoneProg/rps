@@ -73,6 +73,10 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11
 ```
 
 ### ✅ `requirements.txt`
@@ -86,6 +90,25 @@ gunicorn
 - Uses `os.environ.get("SECRET_KEY", ...)` for secret key
 - Has `host="0.0.0.0"` to accept external connections
 - Debug mode is OFF in production
+- **Health check endpoint** at `/health` for Render monitoring
+
+### ✅ Health Check Endpoint
+
+The app includes a `/health` endpoint that Render uses to monitor your app:
+
+```python
+@app.route("/health")
+def health_check():
+    """Health check endpoint for Render uptime monitoring."""
+    return jsonify({"status": "ok", "service": "RPS"}), 200
+```
+
+Visit `https://rps-xxxxx.onrender.com/health` to see it working:
+```json
+{"status": "ok", "service": "RPS"}
+```
+
+**Why?** Render periodically checks this endpoint to ensure your app is running. If it fails, Render can restart the app automatically.
 
 ---
 

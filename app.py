@@ -1,4 +1,4 @@
-from flask import Flask, redirect, url_for
+from flask import Flask, redirect, url_for, jsonify
 from database import init_db
 from students import students_bp
 from courses import courses_bp
@@ -16,6 +16,13 @@ app.register_blueprint(courses_bp)
 app.register_blueprint(scores_bp)
 app.register_blueprint(gpa_bp)
 app.register_blueprint(results_bp)
+
+
+# ── health check (for Render monitoring) ──────────────────────────────────────
+@app.route("/health")
+def health_check():
+    """Health check endpoint for Render uptime monitoring."""
+    return jsonify({"status": "ok", "service": "RPS"}), 200
 
 
 # ── root redirect ─────────────────────────────────────────────────────────────
