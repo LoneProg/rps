@@ -73,7 +73,7 @@
 
 <div class="form-actions">
   <button class="btn btn-print" onclick="window.print()">🖨️ Print GPA Report</button>
-  <a href="{{ url_for('results.view_result', student_id=student.id) }}" class="btn btn-primary">📋 View Full Results</a>
+  <a href="{{ url_for('results.view_results', student_id=student.id) }}" class="btn btn-primary">📋 View Full Results</a>
 </div>
 
 {% endblock %}

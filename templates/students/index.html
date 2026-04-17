@@ -101,7 +101,7 @@
               </button>
             </form>
             <a href="{{ url_for('gpa.view_gpa', student_id=s.id) }}" class="btn-action btn-edit" title="View GPA">📊 GPA</a>
-            <a href="{{ url_for('results.view_result', student_id=s.id) }}" class="btn-action btn-edit" title="View Results">📋 Results</a>
+            <a href="{{ url_for('results.view_results', student_id=s.id) }}" class="btn-action btn-edit" title="View Results">📋 Results</a>
           </td>
         </tr>
         {% endfor %}
