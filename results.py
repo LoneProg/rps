@@ -68,7 +68,8 @@ def generate_result(student_id):
     try:
         gpa_result = calculate_gpa(scores)
         if isinstance(gpa_result, tuple):
-            gpa, cgpa = gpa_result
+            gpa = gpa_result
+            cgpa = gpa
         else:
             return False, f"calculate_gpa returned invalid type: {type(gpa_result)}"
     except Exception as e:
